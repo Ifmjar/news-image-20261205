@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Entry point: copy the pre-rendered front page to /output/entry.png.
+"""Copy the pre-rendered 5 December front page into the harness output dir.
 
-Stdlib only. Deterministic: the same bytes are written on every run,
-because entry.png is a fixed file in this repository and the copy is a
-plain byte copy. No network, no randomness, no timestamps.
+Stdlib only. The PNG is a fixed file in this repository, so every run
+writes the same bytes: deterministic, with no network, no clock and no
+randomness anywhere in the path.
 """
 import os
 import shutil
@@ -11,15 +11,20 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "entry.png")
-DST = "/output/entry.png"
+
+
+def output_path():
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    return os.path.join(out_dir, "entry.png")
 
 
 def main():
-    os.makedirs("/output", exist_ok=True)
-    shutil.copyfile(SRC, DST)
-    os.chmod(DST, 0o644)
+    dst = output_path()
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    shutil.copyfile(SRC, dst)
+    os.chmod(dst, 0o644)
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())
